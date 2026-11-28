@@ -1,3 +1,9 @@
+/**
+ * FILE: ExplorePage.tsx
+ * PURPOSE: Renders the search and filter page for educational opportunities. It reads q, area, level and type filters from the URL query string, displays a text search box and checkbox groups built from option lists returned by the API, and lists matching opportunities with type badges, image, description and a details link. Submitting the form writes the current filters back to the URL, which triggers a fresh request, while loading and error states cover data that is unavailable.
+ * CONTEXT: Page component rendered by the "/explore" route under MainLayout in App.tsx, linked from the home page's "Search opportunities" button.
+ */
+
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { apiGet, errorMessage } from "../services/api";
@@ -6,6 +12,13 @@ import { usePageStyles } from "../hooks/usePageStyles";
 import { ErrorState, LoadingState } from "../components/PageState";
 import type { ExploreData, ExploreFilters } from "../types";
 
+/**
+ * parseFilters
+ * Objective: Turn the URL query string into the filter object used by the search form.
+ * Input: params: URLSearchParams — the current query string, with a trimmed q and repeated area, level and type values
+ * Output: ExploreFilters — the q text plus the three string arrays that drive the checkbox groups
+ * Data flow: no API calls; the function runs on first render and whenever the query string changes, and its result is stored in the filters state
+ */
 const parseFilters = (params: URLSearchParams): ExploreFilters => ({
   q: (params.get("q") || "").trim(),
   area: params.getAll("area"),
@@ -13,6 +26,13 @@ const parseFilters = (params: URLSearchParams): ExploreFilters => ({
   type: params.getAll("type")
 });
 
+/**
+ * ExplorePage
+ * Objective: Let users search and filter opportunities and open the ones that interest them.
+ * Input: none — it takes no props; it reads search parameters through useSearchParams and uses the derived search string plus filters/data/error state
+ * Output: JSX.Element — a filter form with a search box and checkbox groups, a list of result cards, or a loading/error/empty message
+ * Data flow: GET /explore with the current query string fills data: ExploreData, whose OPPORTUNITY_AREAS, OPPORTUNITY_GRADE_LEVELS and OPPORTUNITY_TYPES populate the checkboxes and whose opportunities populate the results; failures go into error
+ */
 export default function ExplorePage() {
   useDocumentTitle("Scholar Find - Explore");
   usePageStyles("Explore.css");
@@ -48,6 +68,13 @@ export default function ExplorePage() {
     };
   }, [search]);
 
+  /**
+   * toggle
+   * Objective: Add or remove one checkbox value in a filter group.
+   * Input: field: "area" | "level" | "type" — which filter array to change; value: string — the option being toggled
+   * Output: side effect — updates the filters state, replacing the chosen array with the value added or removed
+   * Data flow: no API calls; the new filters are read by the form and later serialized into the URL by handleSubmit
+   */
   const toggle = (field: "area" | "level" | "type", value: string) => {
     setFilters((previous) => {
       const current = previous[field];
@@ -60,6 +87,13 @@ export default function ExplorePage() {
     });
   };
 
+  /**
+   * handleSubmit
+   * Objective: Apply the chosen filters by placing them in the address bar so the result list updates and stays linkable.
+   * Input: event: FormEvent<HTMLFormElement> — the form submit event, whose default browser navigation is prevented
+   * Output: side effect — calls setSearchParams with a new URLSearchParams holding the trimmed q and each repeated filter value
+   * Data flow: no direct API call; changing the query string triggers the effect that GETs /explore and refreshes data
+   */
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const next = new URLSearchParams();
@@ -75,6 +109,13 @@ export default function ExplorePage() {
   if (error) return <ErrorState message={error} onRetry={() => window.location.reload()} />;
   if (!data) return <LoadingState />;
 
+  /**
+   * renderCheckboxGroup
+   * Objective: Render one labeled column of checkbox filters for a single field.
+   * Input: field: "area" | "level" | "type" — the filters key to read and write; label: string — the visible heading; values: string[] — the options, normally from the API response
+   * Output: JSX.Element — a Bootstrap column with one checked/unchecked checkbox and label per value
+   * Data flow: no API calls; checked state comes from filters[field], and changes are routed to toggle(field, value)
+   */
   const renderCheckboxGroup = (
     field: "area" | "level" | "type",
     label: string,

@@ -1,3 +1,9 @@
+/**
+ * FILE: Opportunity.js
+ * PURPOSE: Defines the Mongoose model and shared constant lists for educational opportunities such as scholarships, competitions, internships, and courses. The constants enumerate the allowed opportunity types, subject areas, grade levels, and verification statuses used by validation and by the Explore filters. The model stores the data shown on cards and detail pages, verification counters, and a reference to the creator.
+ * CONTEXT: This file is part of the backend data/model layer. It is imported by opportunity-service.js, vote-service.js, and user-service.js, and its exported constants are reused by route modules to validate or normalize incoming filter queries.
+ */
+
 import mongoose from "mongoose";
 
 // Types of educational opportunities accepted by the schema.
@@ -34,6 +40,13 @@ export const OPPORTUNITY_GRADE_LEVELS = [
 export const OPPORTUNITY_STATUSES = ['Pending', 'Verified', 'Rejected'];
 
 // MongoDB schema for an opportunity. Mongoose validates these fields on save.
+/**
+ * OpportunitySchema
+ * Fields: title (required, unique, trimmed, max 200), type (required, enum OPPORTUNITY_TYPES), area (array of OPPORTUNITY_AREAS values), gradeLevels (array of OPPORTUNITY_GRADE_LEVELS values), imageUrl (trimmed string), description (required, trimmed, max 5000), deadline (Date), location (trimmed, max 200), url (trimmed, max 2000), tags (array of strings), status (enum OPPORTUNITY_STATUSES), trustScore (0-100), validVotes (min 0), invalidVotes (min 0), and createdBy (ObjectId ref "User").
+ * Validators: required, enum, maxlength, and min rules are enforced by Mongoose on save; trim normalizes strings, unique on title creates an index, and area, gradeLevels, and tags default to undefined rather than an empty array.
+ * Indexes: a non-unique ascending index on createdBy speeds up counts and lookups by creator, while the title field definition adds its own unique index.
+ * Hooks and virtuals: none are defined here; the timestamps option adds createdAt and updatedAt automatically.
+ */
 const OpportunitySchema = new mongoose.Schema(
   {
     // Basic information shown on the cards and the detail page.

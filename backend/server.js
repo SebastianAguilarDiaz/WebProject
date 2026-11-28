@@ -1,3 +1,9 @@
+/**
+ * FILE: server.js
+ * PURPOSE: Bootstraps the Express backend that serves JSON APIs to the React frontend. It loads environment variables, configures CORS and express-session with environment-aware cookies, establishes the MongoDB connection with a URI that always includes an explicit database name, mounts static assets and all route modules, and starts the HTTP listener. It also provides a health check, JSON error handling, and a JSON 404 fallback.
+ * CONTEXT: This is the application entry point at the top of the backend layer. It calls connectDB from config/db.js during startup and delegates endpoint logic to the route modules under src/routes, which in turn use the service modules and Mongoose models.
+ */
+
 import express from "express";
 import cors from "cors";
 import session from "express-session";
@@ -52,6 +58,12 @@ const dbName = process.env.DB_NAME || "WebProject";
 // "mongodb.net/?retryWrites=..." and have no database path. Mongoose would
 // connect to its default "test" database and every page would look empty.
 // Keep an explicit database name when the URI does not include one.
+/**
+ * withDatabaseName
+ * Objective: Guarantee that a copied Atlas connection string without a database path does not silently connect to Mongoose's default "test" database, which would make every page appear empty.
+ * Input: uri: string — a MongoDB connection string from the environment, optionally containing a path and/or a "?" query string.
+ * Output: string — the unchanged URI when it already contains a database path, otherwise the same URI with the configured dbName inserted before its query string.
+ */
 const withDatabaseName = (uri) => {
   const separator = uri.indexOf("?");
   const base = separator === -1 ? uri : uri.slice(0, separator);
@@ -76,6 +88,12 @@ app.use("/js", express.static("./public/js"));
 app.use("/images", express.static("./public/images"));
 
 // Lightweight readiness endpoint.
+/**
+ * GET /api/health
+ * Objective: Provide a lightweight readiness endpoint so deployment platforms and monitors can verify that the Node process is up without touching the database.
+ * Input: req: express.Request — the incoming HTTP request (unused); res: express.Response — the response object used to send the JSON payload.
+ * Output: void — replies to the client with HTTP 200 and the JSON body { status: "ok" }.
+ */
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok" });
 });
@@ -92,12 +110,24 @@ app.use("/api", principalRoutes);
 app.use("/api", opportunityRoutes);
 
 // Consistent JSON errors.
+/**
+ * errorHandler
+ * Objective: Catch errors passed through the middleware chain and return a consistent JSON error instead of an HTML error page or an unhandled exception.
+ * Input: err: Error — the error forwarded by an earlier middleware or route; req: express.Request — the request that caused it (unused); res: express.Response — the response used for the reply; next: express.NextFunction — the continuation callback (unused).
+ * Output: void — logs the error to the console and sends HTTP 500 with the JSON body { error: "Internal server error" } to the client.
+ */
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: "Internal server error" });
 });
 
 // Any unmatched API route returns JSON instead of rendering EJS.
+/**
+ * notFoundHandler
+ * Objective: Ensure that requests to unmatched API paths receive a JSON 404 response instead of a rendered EJS page or an empty response.
+ * Input: req: express.Request — the incoming request that matched no earlier route; res: express.Response — the response object used for the reply.
+ * Output: void — sends HTTP 404 with the JSON body { error: "Not found" } to the client.
+ */
 app.use((req, res) => {
   res.status(404).json({ error: "Not found" });
 });

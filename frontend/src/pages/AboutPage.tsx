@@ -1,3 +1,9 @@
+/**
+ * FILE: AboutPage.tsx
+ * PURPOSE: Renders the static "About Us" page describing Scholar Find's mission and vision. It sets the document title and the aboutUs stylesheet, shows the purpose statement and a three-step "How We Work" section, an SDG alignment panel with two images, and a team list built from the local team array with each member's photo and email. All content is hard-coded in the file, so no API request or form is involved.
+ * CONTEXT: Page component rendered by the "/about" route under MainLayout in App.tsx.
+ */
+
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 import { usePageStyles } from "../hooks/usePageStyles";
 
@@ -19,6 +25,13 @@ const team = [
   }
 ];
 
+/**
+ * AboutPage
+ * Objective: Explain what the project stands for and who built it.
+ * Input: none — it takes no props and uses only the module-level team array plus the document-title and page-style hooks
+ * Output: JSX.Element — mission and vision text, three "how we work" cards, SDG images, and one card per team member
+ * Data flow: no API endpoints are called and no fetched data is stored; the team cards come directly from the local team constant
+ */
 export default function AboutPage() {
   useDocumentTitle("Scholar Find - About");
   usePageStyles("aboutUs.css");

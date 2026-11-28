@@ -1,3 +1,9 @@
+/**
+ * FILE: HomePage.tsx
+ * PURPOSE: Renders the public landing page of Scholar Find. It sets the document title and the index stylesheet, fetches the home payload from the API, and shows a hero with links to search or share opportunities plus a grid of featured opportunity cards containing image, title, description and a "View More" link. A loading state covers the pending request, an error state with a reload button covers failures, and a short message appears when there are no featured opportunities.
+ * CONTEXT: Page component rendered by the "/" route under MainLayout in App.tsx, with the shared navbar and footer supplied by that layout.
+ */
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiGet, errorMessage } from "../services/api";
@@ -6,6 +12,13 @@ import { usePageStyles } from "../hooks/usePageStyles";
 import { ErrorState, LoadingState } from "../components/PageState";
 import type { HomeData } from "../types";
 
+/**
+ * HomePage
+ * Objective: Welcome visitors and surface the opportunities the backend marks as featured, with clear calls to action.
+ * Input: none — it takes no props and reads no route params; it uses apiGet plus the document-title and page-style hooks
+ * Output: JSX.Element — a hero with "Search opportunities" and "Share an opportunity" links, featured opportunity cards, or a loading/error/empty message
+ * Data flow: GET /home via apiGet<HomeData> stores the response in data; failures are stored in error, and data.featuredOpportunities supplies the cards
+ */
 export default function HomePage() {
   useDocumentTitle("Scholar Find - Home");
   usePageStyles("index.css");

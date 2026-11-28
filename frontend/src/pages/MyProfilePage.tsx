@@ -1,3 +1,9 @@
+/**
+ * FILE: MyProfilePage.tsx
+ * PURPOSE: Renders the protected account overview for the signed-in user. It fetches the profile, offers an editable name field with a save button, shows the user's email, contribution counts, trust score and verifier rank, lists the opportunities they have shared, and provides a log-out button. Success and failure messages appear in alerts, and loading/error states cover the initial profile request.
+ * CONTEXT: Page component rendered by the "/myProfile" route under MainLayout in App.tsx, wrapped in ProtectedRoute; it consumes AuthProvider for user updates and logout and uses the shared RankProgress component.
+ */
+
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiGet, apiPatch, errorMessage } from "../services/api";
@@ -8,6 +14,13 @@ import { ErrorState, LoadingState } from "../components/PageState";
 import RankProgress from "../components/RankProgress";
 import type { ProfileData, UpdateNameResult } from "../types";
 
+/**
+ * MyProfilePage
+ * Objective: Let the logged-in user review their account, edit their name and sign out.
+ * Input: none — it takes no props and reads no route params; it uses useNavigate, useAuth (setUser, logout) and local state
+ * Output: JSX.Element — a profile/name form, contribution statistics, shared-opportunity cards, a log-out button, and loading/error/notice messages
+ * Data flow: GET /myProfile via apiGet<ProfileData> fills data and the name field; PATCH /users/me/name via apiPatch<UpdateNameResult> updates the auth context user and local data; logout() from AuthContext ends the session
+ */
 export default function MyProfilePage() {
   useDocumentTitle("Scholar Find - My Profile");
   usePageStyles("myProfile.css");
@@ -21,6 +34,13 @@ export default function MyProfilePage() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
 
+  /**
+   * load
+   * Objective: Fetch the current profile and initialize the editable name field.
+   * Input: none — a useCallback with no parameters that uses only the apiGet helper
+   * Output: Promise<void> — resolves after writing the profile to data and result.user.name to name, or writes a message to error
+   * Data flow: GET /myProfile via apiGet<ProfileData>; it clears error first and is called both on mount and by the error-state retry button
+   */
   const load = useCallback(() => {
     setError("");
     return apiGet<ProfileData>("/myProfile")
@@ -35,6 +55,13 @@ export default function MyProfilePage() {
     void load();
   }, [load]);
 
+  /**
+   * handleSaveName
+   * Objective: Persist a changed display name and keep the UI and auth context in sync.
+   * Input: event: FormEvent<HTMLFormElement> — the name form submit event, whose default behavior is prevented
+   * Output: side effect — sets busy/error/notice, patches the name and shows "Name updated." on success
+   * Data flow: PATCH /users/me/name via apiPatch<UpdateNameResult> with { name }; result.user is normalized into the auth context through setUser and copied into data.user
+   */
   const handleSaveName = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setBusy(true);
@@ -53,6 +80,13 @@ export default function MyProfilePage() {
     }
   };
 
+  /**
+   * handleLogout
+   * Objective: End the current session and return to the home page.
+   * Input: none — it uses the logout function from useAuth and the navigate function
+   * Output: side effect — calls logout(), navigates to "/", or stores an error message if logout fails
+   * Data flow: this file calls no API endpoint directly; logout() comes from AuthContext and any failure is stored in error
+   */
   const handleLogout = async () => {
     try {
       await logout();

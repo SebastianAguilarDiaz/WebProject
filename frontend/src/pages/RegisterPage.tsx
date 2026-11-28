@@ -1,9 +1,22 @@
+/**
+ * FILE: RegisterPage.tsx
+ * PURPOSE: Renders the account creation form for new users. It collects name, email, password and password confirmation with minimum-length constraints, forwards them together with an optional redirect parameter to the auth context's register function, and navigates to the returned destination when registration succeeds. Errors appear in an alert, the submit button is disabled during the request, and a link sends existing users to the login page.
+ * CONTEXT: Page component rendered by the "/register" route under AuthLayout in App.tsx, wrapped in GuestRoute so signed-in users cannot see it.
+ */
+
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { errorMessage } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
 
+/**
+ * RegisterPage
+ * Objective: Let a new visitor create an account and continue to their intended destination.
+ * Input: none — it takes no props; it reads the redirect query parameter via useSearchParams and uses useNavigate and useAuth().register
+ * Output: JSX.Element — a card with the four-field registration form, hidden redirect field, error alert, submit button and a login link
+ * Data flow: register(name, email, password, confirmPassword, redirect) is handled by AuthContext; result.redirectTo drives navigate(..., { replace: true }), and failures populate error
+ */
 export default function RegisterPage() {
   useDocumentTitle("Scholar Find - Register");
 
@@ -19,6 +32,13 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  /**
+   * handleSubmit
+   * Objective: Submit the new-account details and navigate to the destination returned by the auth flow.
+   * Input: event: FormEvent<HTMLFormElement> — the submit event, whose default browser behavior is prevented
+   * Output: side effect — sets busy/error, calls register with the form values and redirect, and navigates on success
+   * Data flow: calls the auth context register(...) rather than an API helper in this file; result.redirectTo is used by navigate, and catch stores errorMessage(reason)
+   */
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setBusy(true);

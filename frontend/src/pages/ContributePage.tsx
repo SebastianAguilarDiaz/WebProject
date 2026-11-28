@@ -1,3 +1,9 @@
+/**
+ * FILE: ContributePage.tsx
+ * PURPOSE: Renders a protected form that lets a logged-in user submit a new educational opportunity for review. It collects title, type, areas, grade level, image URL, description, deadline, location, website URL and comma-separated tags, using local constants for the allowed types, areas and levels. On submit it posts the whole form to the backend and navigates to the redirect path returned by the API; failures appear in an alert and the submit button is disabled while the request is in flight.
+ * CONTEXT: Page component rendered by the "/contribute" route under MainLayout in App.tsx, wrapped in ProtectedRoute so only authenticated users can see it.
+ */
+
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { apiPost, errorMessage } from "../services/api";
@@ -58,6 +64,13 @@ const emptyForm: ContributeForm = {
   tags: ""
 };
 
+/**
+ * ContributePage
+ * Objective: Let an authenticated user share an opportunity and send it into the verification queue.
+ * Input: none — it takes no props and reads no route params; it uses useNavigate, the form/error/busy state and the auth-protected route
+ * Output: JSX.Element — a two-step form of controlled inputs with a submit button and an error alert when submission fails
+ * Data flow: POST /opportunities via apiPost<CreateOpportunityResult> with the form state; result.redirectTo drives navigation, and failures populate error
+ */
 export default function ContributePage() {
   useDocumentTitle("Scholar Find - Contribute");
   usePageStyles("contribute.css");
@@ -67,10 +80,24 @@ export default function ContributePage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  /**
+   * setField
+   * Objective: Keep one form input synchronized with component state.
+   * Input: field: K extends keyof ContributeForm — the property to update; value: ContributeForm[K] — the new value for that property
+   * Output: side effect — replaces the chosen field in the form state while preserving all other fields
+   * Data flow: no API calls; the updated form object is what handleSubmit later sends to POST /opportunities
+   */
   const setField = <K extends keyof ContributeForm>(field: K, value: ContributeForm[K]) => {
     setForm((previous) => ({ ...previous, [field]: value }));
   };
 
+  /**
+   * toggleArea
+   * Objective: Add or remove an area selection from the multi-select checkboxes.
+   * Input: value: string — the area option to toggle
+   * Output: side effect — updates form.area by adding the value or filtering it out
+   * Data flow: no API calls; the resulting area array becomes part of the payload posted to /opportunities
+   */
   const toggleArea = (value: string) => {
     setForm((previous) => ({
       ...previous,
@@ -80,6 +107,13 @@ export default function ContributePage() {
     }));
   };
 
+  /**
+   * handleSubmit
+   * Objective: Submit the completed form and move the user to the page chosen by the backend.
+   * Input: event: FormEvent<HTMLFormElement> — the submit event, whose default browser behavior is prevented
+   * Output: side effect — sets busy/error state, posts the form, and navigates to result.redirectTo on success
+   * Data flow: POST /opportunities with the current form state via apiPost<CreateOpportunityResult>; failures populate error and busy is always reset in finally
+   */
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setBusy(true);

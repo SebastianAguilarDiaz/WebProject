@@ -1,3 +1,9 @@
+/**
+ * FILE: VerifyPage.tsx
+ * PURPOSE: Renders the community verification panel. It lists pending opportunities with image, description, deadline, location, trust score and vote buttons, lets the user vote valid or invalid on each one, and shows personal voting statistics and verifier rank beside a top-five leaderboard. After a vote it reloads the panel and explains when an opportunity is removed for reaching 100 votes with a low trust score, while loading and error states cover pending or failed requests.
+ * CONTEXT: Page component rendered by the "/verify" route under MainLayout in App.tsx, not wrapped in ProtectedRoute and built with the shared VoteButtons and RankProgress components.
+ */
+
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiGet, apiPost, errorMessage } from "../services/api";
@@ -11,6 +17,13 @@ import type { VerifyData, VoteResult, VoteValue } from "../types";
 const CONTRIBUTOR_IMAGE =
   "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS2ObzdRfagDjC5sknqcooLXPC8HgumALrtPYj0JOXOMd-_-Ntv_P6TCOE&s=10";
 
+/**
+ * VerifyPage
+ * Objective: Help the community review pending opportunities and see each verifier's impact.
+ * Input: none — it takes no props and reads no route params; it uses local state and the apiGet/apiPost helpers
+ * Output: JSX.Element — a queue of review cards with VoteButtons, personal statistics with RankProgress, a leaderboard, and loading/error/notice messages
+ * Data flow: GET /verify fills data: VerifyData (pendingOpportunities, myVotes, stats, leaderboard); POST /opportunities/:id/vote with { vote, returnTo: "/verify" } casts a vote, and load() re-fetches /verify afterwards
+ */
 export default function VerifyPage() {
   useDocumentTitle("Scholar Find - Verify");
   usePageStyles("verify.css");
@@ -20,6 +33,13 @@ export default function VerifyPage() {
   const [notice, setNotice] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
 
+  /**
+   * load
+   * Objective: Refresh the verification queue, personal votes and statistics on demand.
+   * Input: none — a useCallback with no parameters that uses only the apiGet helper
+   * Output: Promise<void> — resolves after storing the GET result in data, or stores a message in error
+   * Data flow: GET /verify via apiGet<VerifyData>; clears error first, and the result feeds pendingOpportunities, myVotes, stats and leaderboard
+   */
   const load = useCallback(() => {
     setError("");
     return apiGet<VerifyData>("/verify")
@@ -31,6 +51,13 @@ export default function VerifyPage() {
     void load();
   }, [load]);
 
+  /**
+   * handleVote
+   * Objective: Cast a valid or invalid vote on one pending opportunity and update the panel.
+   * Input: id: string — the opportunity identifier; value: VoteValue — the vote being cast
+   * Output: side effect — sets busyId/error/notice, posts the vote, shows a removal notice when applicable, and reloads the queue
+   * Data flow: POST /opportunities/:id/vote via apiPost<VoteResult> with { vote: value, returnTo: "/verify" }; a "deleted" outcome sets the notice, then load() calls GET /verify again, while busyId marks the card as busy
+   */
   const handleVote = async (id: string, value: VoteValue) => {
     setBusyId(id);
     setError("");

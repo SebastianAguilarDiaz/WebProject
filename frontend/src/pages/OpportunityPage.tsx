@@ -1,3 +1,9 @@
+/**
+ * FILE: OpportunityPage.tsx
+ * PURPOSE: Renders the detail screen for a single educational opportunity. It reads the :id route parameter, loads the opportunity from the API, and shows an overview with image, description and trust score plus type, area, grade levels, deadline, location, URL and keyword badges. It also offers valid/invalid voting, shows a login hint when voting returns an error, and updates the document title with the opportunity name once the data arrives.
+ * CONTEXT: Page component rendered by the "/opportunity/:id" route under MainLayout in App.tsx, reached from the cards on HomePage and ExplorePage.
+ */
+
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { apiGet, apiPost, errorMessage } from "../services/api";
@@ -7,14 +13,35 @@ import { ErrorState, LoadingState } from "../components/PageState";
 import VoteButtons from "../components/VoteButtons";
 import type { OpportunityDetail, VoteResult, VoteValue } from "../types";
 
+/**
+ * asText
+ * Objective: Display an API field that may arrive as either an array or a single string as readable text.
+ * Input: value: string[] | string | undefined — the raw detail field, such as area or gradeLevels
+ * Output: string — array entries joined with ", ", the string itself, or an empty string when it is missing
+ * Data flow: no API calls; used only while rendering data.area and data.gradeLevels
+ */
 const asText = (value: string[] | string | undefined): string =>
   Array.isArray(value) ? value.join(", ") : value || "";
 
+/**
+ * asList
+ * Objective: Normalize a tag field so it can always be rendered as a list of badges.
+ * Input: value: string[] | string | undefined — the raw tags value from the detail response
+ * Output: string[] — the array unchanged, a one-element array for a single string, or an empty array when it is missing
+ * Data flow: no API calls; the result is mapped to badge elements from data.tags
+ */
 const asList = (value: string[] | string | undefined): string[] => {
   if (Array.isArray(value)) return value;
   return value ? [value] : [];
 };
 
+/**
+ * OpportunityPage
+ * Objective: Give a visitor the full information about one opportunity and let them vote on its accuracy.
+ * Input: none — it takes no props; it reads the id from useParams and uses useNavigate plus data/error/busy state
+ * Output: JSX.Element — overview and detail cards, vote buttons, a login link when an error is present, or loading/error states
+ * Data flow: GET /opportunities/:id via apiGet<OpportunityDetail> fills data; POST /opportunities/:id/vote via apiPost<VoteResult> with { vote, returnTo: "/opportunity/:id" } updates myVote/trustScore locally or navigates to result.redirectTo when the opportunity is deleted
+ */
 export default function OpportunityPage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
@@ -44,6 +71,13 @@ export default function OpportunityPage() {
     };
   }, [id]);
 
+  /**
+   * handleVote
+   * Objective: Record the user's vote while staying on the detail page unless the opportunity is removed.
+   * Input: value: VoteValue — the valid or invalid vote selected in VoteButtons
+   * Output: side effect — sets busy/error, patches local data with the new vote and trust score, or navigates away on deletion
+   * Data flow: POST /opportunities/:id/vote with the vote and returnTo the current detail URL; result.outcome === "deleted" triggers navigate(result.redirectTo, { replace: true }), otherwise result.trustScore updates data.trustScore
+   */
   const handleVote = async (value: VoteValue) => {
     setBusy(true);
     setError("");
