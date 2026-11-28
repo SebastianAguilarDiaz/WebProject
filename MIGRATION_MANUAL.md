@@ -505,7 +505,7 @@ Se crea con `npm run build` y se regenera automáticamente. Como no modificamos 
 La **Fase 5: verificación manual integral** quedó completada. La **Fase 6: cierre y preparación para despliegue** incluye:
 
 - [x] Verificación final de compilación: `npm --prefix frontend run build` y `node --check` en los 19 archivos JS del backend, sin errores.
-- [ ] Confirmar si hacemos commit/push de los cambios pendientes (ahora mismo están en `stage`, sin commit).
+- [x] Commit y push realizados: `605b22d` en `origin/ReactImplementation`.
 - [ ] Desplegar el backend y el frontend en Render siguiendo la sección 6.
 - [ ] Configurar `FRONTEND_URL` y `VITE_API_URL` con las URLs reales de Render.
 - [ ] Verificar CORS y cookies en producción (sección 7).
