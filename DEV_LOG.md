@@ -508,4 +508,45 @@ Systematic Bug & Error Tracker
   * ✅ *Root Cause & Resolution:* Added a `renderProfile` helper that destroys the stale session and redirects to `/login` before rendering the view.
 
 Next Horizon Actions
-1. Final project review and cleanup
+1. Complete migration from Express + EJS to a REST API and a React + Vite frontend
+
+---
+### Session 16 Log Entry
+Session Overview
+
+* **Date:** 2026-11-28
+* **Module/Feature Scope:** Migration to a REST API and a React + Vite frontend
+* **Est. Time Invested:** 3 hours
+* **Active Developers:** Sebastian Aguilar
+
+Goals:
+* [x] Split the project into a monorepo with `backend/` and `frontend/` and move the existing assets
+* [x] Keep MongoDB models, indexes, validations, business rules, sessions and HttpOnly cookies
+* [x] Configure CORS with credentials and environment-based `secure`/`sameSite` cookies
+* [x] Build the React + Vite + TypeScript frontend with React Router and all 10 migrated pages
+* [x] Add `AuthContext`, protected/guest routes, hooks and per-page CSS loading
+* [x] Fix the empty-database issue by appending `DB_NAME` when `MONGODB_URI` has no database path
+* [x] Verify endpoints, Vite proxy, browser interactions, production build
+
+Concepts Mastered & Key Learnings
+* **REST vs server-rendered views:** *Replaced `res.render()` and EJS templates with JSON endpoints, letting React own the UI while the backend keeps the business rules.*
+* **Session auth across origins:** *Kept `express-session` with `HttpOnly` cookies, added CORS `credentials`, and set `secure`/`sameSite` per environment instead of moving the session to JWT or localStorage.*
+* **Vite proxy and SPA fallback:** *Used the dev proxy for `/api` and a rewrite to `index.html` so direct navigation to React Router routes keeps working.*
+* **Per-page CSS isolation:** *Loaded and removed the original CSS file on mount/unmount so global rules like `.title-container` and `h1` do not clash between pages.*
+
+Systematic Bug & Error Tracker 
+  * ❌ *Error Message / Behavior:* The frontend loaded but showed no opportunities even though the API responded.
+  * ⚙️ *Diagnostic Action:* Checked the Mongo connection log and saw it was using the empty `test` database because `MONGODB_URI` had no database path.
+  * ✅ *Root Cause & Resolution:* The backend now appends `DB_NAME` before the query string when the URI has no database, without editing `.env`..
+
+
+Documentation & Reference Links
+* Express 5 - [Express](https://expressjs.com/)
+* React Router - [React Router](https://reactrouter.com/)
+* Vite dev proxy - [Vite](https://vite.dev/config/server-options.html#server-proxy)
+* Mongoose connection - [Mongoose](https://mongoosejs.com/docs/connections.html)
+* Render deployment - [Render](https://render.com/docs)
+
+Next Horizon Actions
+1. Verify production CORS, cookies and the SPA rewrite
+2. Decide whether to remove the preserved EJS/CSS/JS originals after the deployment is confirmed

@@ -193,10 +193,22 @@
 ## Week [8] Log Entry
 **Goal:** Let a signed-in user change their display name from MyProfile.
 
-**Prompt**: "Agarra el contexto del proyecto, despues agrega un servicio para el usuario para poder modificar su nombre. Antes de continuar, explicame como funciona el inicio de sesion, si estamos usando JWT en algo, quien lo implemento y como implementarias el servicio. Vamos por partes: explicame el servicio, agrega la ruta primero pero antes explicamela, implementalo, implementa lo que hace falta y actualiza el dev log y el prompt log."
+**Prompt**: "Take the project context, then add a user service so the name can be modified. Let's go step by step: explain the service first, add the route but explain it to me before that, implement it, implement whatever is missing.
 
 **Tool** : Opencode Big Pickle
 
-**The Human Audit & Modifications**: Asked for explanations before each implementation step. Chose the existing session flow instead of the parallel JWT API, so the user id always comes from `req.session.userId`. Required the update service to validate and trim the name, whitelist only the `name` field, and project public data without `passwordHash`. Approved a `POST /profile/name` endpoint with `requireLogin`, a hidden `returnTo="/myProfile"` for expired sessions, a redirect after success, and an inline form on MyProfile. Checked `DEV_LOG.md` and Git history to confirm authorship before documenting the work.
+**The Human Audit & Modifications**: Asked for explanations before each implementation step. Chose the existing session flow instead of the parallel JWT API, so the user id always comes from `req.session.userId`. Required the update service to validate and trim the name, whitelist only the `name` field, and project public data without `passwordHash`. Approved a `POST /profile/name` endpoint with `requireLogin`, a hidden `returnTo="/myProfile"` for expired sessions, a redirect after success, and an inline form on MyProfile.
 
 **Integration & Learnings**: The service, route and view now work together: the form posts the new name, the route reads the owner from the session, and the service updates the database. We learned how to keep a write operation reusable across auth systems, why POST-Redirect-Get avoids duplicate submissions, and how to guard a re-render when the session references a deleted user.
+
+---
+
+**Goal:** Complete the migration from Express + EJS to a JavaScript REST API and a React + Vite + TypeScript frontend, verify it and push it.
+
+**Prompt**: "Take the project context and migrate the application to a monorepo: a JavaScript backend as a JSON REST API and a React + Vite + TypeScript frontend with React Router. Preserve MongoDB, the models, the validations, the business rules, express-session with HttpOnly cookies, the styles and the assets. Do not convert the backend to TypeScript, do not use Redux or React Hook Form, do not touch .env or secrets, keep the JWT API only as documented legacy, and do not delete the originals until verification is complete. Document everything in MIGRATION_MANUAL.md, proceed phase by phase with approval, verify each phase, and commit and push at the end."
+
+**Tool** : Opencode Big Pickle
+
+**The Human Audit & Modifications**: Kept the backend in JavaScript ESM after removing the TypeScript attempt. Rejected JWT or localStorage in React and kept the session cookie with CORS credentials and environment-based cookie flags. Kept the JWT API only as a documented legacy route, preserved the backend regex escaping for searches like `C++`, and avoided Redux, React Hook Form and Tailwind. When the frontend showed no data, we traced it to Mongoose using the empty `test` database and fixed it in code by appending `DB_NAME` to `MONGODB_URI`, without editing `.env`. Asked for per-page CSS loading to avoid global selector clashes, removed the generated `frontend/dist` after the build, completed the manual browser verification ourselves, and only then approved the commit and push.
+
+**Integration & Learnings**: The monorepo now has a JSON-only Express backend and a React Router frontend that consumes `/api/*` through the Vite proxy in development. `AuthContext` resolves the session with `/api/auth/me`, protected and guest routes use hooks, and each page loads its original CSS while mounted. We learned how cross-origin sessions work with `credentials`, why a SPA fallback is needed for direct route reloads, and how to stage, commit and push a large migration without including secrets or build output.
