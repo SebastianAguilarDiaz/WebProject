@@ -482,3 +482,30 @@ Systematic Bug & Error Tracker
 
 Next Horizon Actions
 1. Final project review and cleanup
+
+---
+### Session 15 Log Entry
+Session Overview
+
+* **Date:** 2026-11-27
+* **Module/Feature Scope:** Account modifying
+* **Est. Time Invested:** 
+* **Active Developers:** Sebastian Aguilar
+
+Goals:
+* [x] Create a user service so we can modify the name of the user
+* [x] Make an endpoint for modifying the name in the account
+* [x] Add a button and a view for modifying the name in the account
+
+Concepts Mastered & Key Learnings
+* **Session-based ownership:** *Confirmed that the user id must come from `req.session.userId` and not from the form, so one signed-in user cannot change another account.*
+* **Expired sessions:** *Added a hidden `returnTo` field so `requireLogin` sends the user back to `/myProfile` instead of trying to open the POST route after logging in.*
+* **Post-Redirect-Get:** *Used a redirect after a successful update so refreshing the page does not resubmit the form.*
+
+Systematic Bug & Error Tracker
+  * ❌ *Error Message / Behavior:* A failed update could re-render MyProfile with `user: null` when the session pointed to a deleted account.
+  * ⚙️ *Diagnostic Action:* Traced the error branch of `POST /profile/name` back to the profile data loader.
+  * ✅ *Root Cause & Resolution:* Added a `renderProfile` helper that destroys the stale session and redirects to `/login` before rendering the view.
+
+Next Horizon Actions
+1. Final project review and cleanup

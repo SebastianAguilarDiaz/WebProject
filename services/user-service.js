@@ -23,6 +23,36 @@ export const getUserById = async (userId) => {
   return await User.findById(userId).select("name email votesCast").lean();
 };
 
+// Updates the display name of the signed-in user.
+// Returns { user } on success or { error } with a readable message.
+export const updateUserName = async (userId, name) => {
+  const cleanName = String(name || "").trim();
+
+  if (!cleanName) return { error: "Please enter your name." };
+  if (cleanName.length > 80) {
+    return { error: "The name cannot be longer than 80 characters." };
+  }
+  if (!userId) return { error: "User not found." };
+
+  let updated;
+  try {
+    updated = await User.findByIdAndUpdate(
+      userId,
+      { name: cleanName },
+      { new: true, runValidators: true }
+    )
+      .select("name email votesCast")
+      .lean();
+  } catch (dbError) {
+    console.error(dbError.message);
+    return { error: "Could not update the name. Please try again." };
+  }
+
+  if (!updated) return { error: "User not found." };
+
+  return { user: updated };
+};
+
 // Returns top verifiers for the community verification leaderboard.
 export const getLeaderboard = async (limit = 5) => {
   return await User.find({ votesCast: { $gt: 0 } })

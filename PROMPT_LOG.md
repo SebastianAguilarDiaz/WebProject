@@ -187,3 +187,16 @@
 **The Human Audit & Modifications**: AI initially tried to wrap the entire page in a login check, so we told it to only target the specific statistics cards. We also adjusted the fallback logic to ensure the page still loads the pending opportunities queue for anonymous visitors while keeping the personal stats hidden.
 
 **Integration & Learnings**: It integrates the user service stats with the Verify view using a conditional check on the session. We learned how to handle optional user data in EJS and how to provide a seamless experience for both guest and authenticated users on the same page.
+
+---
+
+## Week [8] Log Entry
+**Goal:** Let a signed-in user change their display name from MyProfile.
+
+**Prompt**: "Agarra el contexto del proyecto, despues agrega un servicio para el usuario para poder modificar su nombre. Antes de continuar, explicame como funciona el inicio de sesion, si estamos usando JWT en algo, quien lo implemento y como implementarias el servicio. Vamos por partes: explicame el servicio, agrega la ruta primero pero antes explicamela, implementalo, implementa lo que hace falta y actualiza el dev log y el prompt log."
+
+**Tool** : Opencode Big Pickle
+
+**The Human Audit & Modifications**: Asked for explanations before each implementation step. Chose the existing session flow instead of the parallel JWT API, so the user id always comes from `req.session.userId`. Required the update service to validate and trim the name, whitelist only the `name` field, and project public data without `passwordHash`. Approved a `POST /profile/name` endpoint with `requireLogin`, a hidden `returnTo="/myProfile"` for expired sessions, a redirect after success, and an inline form on MyProfile. Checked `DEV_LOG.md` and Git history to confirm authorship before documenting the work.
+
+**Integration & Learnings**: The service, route and view now work together: the form posts the new name, the route reads the owner from the session, and the service updates the database. We learned how to keep a write operation reusable across auth systems, why POST-Redirect-Get avoids duplicate submissions, and how to guard a re-render when the session references a deleted user.

@@ -3,10 +3,32 @@ import { findOpportunity, findOpportunities, findFeaturedOpportunities, buildOpp
 import { OPPORTUNITY_AREAS, OPPORTUNITY_GRADE_LEVELS, OPPORTUNITY_TYPES } from "../../models/Opportunity.js";
 import { parseExploreFilters } from "../middleware/parseExploreFilters.js";
 import { requireLogin } from "../middleware/requireLogin.js";
-import { getMyVotes, getUserById, getUserStats, getLeaderboard } from "../../services/user-service.js";
+import { getMyVotes, getUserById, getUserStats, getLeaderboard, updateUserName } from "../../services/user-service.js";
 
 
 const router = express.Router();
+
+// Loads the data needed by the MyProfile view.
+const loadProfileData = async (userId) => {
+  const [user, stats, sharedOpportunities] = await Promise.all([
+    getUserById(userId),
+    getUserStats(userId),
+    (await findOpportunities({ createdBy: userId })) || []
+  ]);
+
+  return { user, stats, sharedOpportunities };
+};
+
+// Renders MyProfile, or clears the session if its user no longer exists.
+const renderProfile = async (req, res, extra = {}) => {
+  const data = await loadProfileData(req.session.userId);
+
+  if (!data.user) {
+    return req.session.destroy(() => res.redirect("/login"));
+  }
+
+  return res.render("myProfile", { ...data, ...extra });
+};
 
 // Home page: shows the 3 verified opportunities with the most votes.
 router.get('/',async (req,res,next)=>{
@@ -53,18 +75,23 @@ router.get('/',async (req,res,next)=>{
 // User profile: requires an active session and shows the real statistics.
 router.get('/myProfile',requireLogin,async (req,res,next)=>{
   try {
-    const [user, stats, sharedOpportunities] = await Promise.all([
-      getUserById(req.session.userId),
-      getUserStats(req.session.userId),
-      (await findOpportunities({ createdBy: req.session.userId })) || []
-    ]);
+    await renderProfile(req, res);
+  } catch (err) {
+    next(err);
+  }
+})
 
-    // The session points to a user that no longer exists.
-    if (!user) {
-      return req.session.destroy(() => res.redirect("/login"));
+// Updates the name shown on the profile of the signed-in user.
+.post('/profile/name',requireLogin,async (req,res,next)=>{
+  try {
+    const { name } = req.body || {};
+    const result = await updateUserName(req.session.userId, name);
+
+    if (result.error) {
+      return await renderProfile(req, res, { error: result.error });
     }
 
-    res.render("myProfile", { user, stats, sharedOpportunities });
+    return res.redirect('/myProfile');
   } catch (err) {
     next(err);
   }
