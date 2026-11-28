@@ -1,0 +1,31 @@
+{
+  "name": "scholarfind-backend",
+  "version": "1.0.0",
+  "description": "ScholarFind API backend (Express + JavaScript)",
+  "homepage": "https://github.com/SebastianAguilarDiaz/WebProject#readme",
+  "bugs": {
+    "url": "https://github.com/SebastianAguilarDiaz/WebProject/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SebastianAguilarDiaz/WebProject.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.11.2",
+    "nodemon": "^3.1.14"
+  }
+}

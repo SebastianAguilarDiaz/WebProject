@@ -5,7 +5,7 @@ import mongoose from 'mongoose';
 export const connectDB = async(mongoURL)=>{
     try{
         const conn= await mongoose.connect(mongoURL);
-        console.log(`MonogDB Atlas Connected: ${conn.connection.host}`);
+        console.log(`MongoDB Atlas Connected: ${conn.connection.host} (db: ${conn.connection.name})`);
 
     }catch(error){
         console.error(`Database Connnection Error: ${error.message}`);

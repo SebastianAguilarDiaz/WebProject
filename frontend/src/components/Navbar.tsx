@@ -1,0 +1,103 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { NavLink, useNavigate, useSearchParams } from "react-router-dom";
+
+// Same markup and link order as the navbar shared by every original EJS view.
+// The only change is client-side navigation and a search form that pushes the
+// query string to /explore instead of submitting a GET request to the server.
+export default function Navbar() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const currentQuery = searchParams.get("q") || "";
+  const [query, setQuery] = useState(currentQuery);
+
+  useEffect(() => {
+    setQuery(currentQuery);
+  }, [currentQuery]);
+
+  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const clean = query.trim();
+    navigate(clean ? `/explore?q=${encodeURIComponent(clean)}` : "/explore");
+  };
+
+  const navClass = ({ isActive }: { isActive: boolean }) =>
+    isActive ? "nav-link active" : "nav-link";
+
+  return (
+    <nav className="navbar navbar-expand-lg navbar-color">
+      <div className="container">
+        <NavLink className="navbar-brand" to="/">
+          Scholar Find
+        </NavLink>
+
+        <button
+          className="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#sdgNav"
+          aria-controls="sdgNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span className="navbar-toggler-icon"></span>
+        </button>
+
+        <div className="collapse navbar-collapse" id="sdgNav">
+          <form className="d-flex search-bar" role="search" onSubmit={handleSearch}>
+            <input
+              className="form-control me-2"
+              id="search-bar"
+              name="q"
+              type="search"
+              placeholder="Search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+            />
+
+            <button className="btn btn-success" type="submit">
+              Search
+            </button>
+          </form>
+
+          <ul className="navbar-nav me-auto">
+            <li className="nav-item">
+              <NavLink className={navClass} to="/" end>
+                Home
+              </NavLink>
+            </li>
+
+            <li className="nav-item">
+              <NavLink className={navClass} to="/explore">
+                Explore
+              </NavLink>
+            </li>
+
+            <li className="nav-item">
+              <NavLink className={navClass} to="/contribute">
+                Contribute
+              </NavLink>
+            </li>
+
+            <li className="nav-item">
+              <NavLink className={navClass} to="/verify">
+                Verify
+              </NavLink>
+            </li>
+
+            <li className="nav-item">
+              <NavLink className={navClass} to="/myProfile">
+                My Profile
+              </NavLink>
+            </li>
+
+            <li className="nav-item">
+              <NavLink className={navClass} to="/about">
+                About
+              </NavLink>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  );
+}

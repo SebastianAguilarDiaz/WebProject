@@ -1,5 +1,6 @@
 import express from "express";
 import { registerUser, loginUser, safeRedirect } from "../../services/auth-service.js";
+import { getUserById } from "../../services/user-service.js";
 import { requireLogin } from "../middleware/requireLogin.js";
 
 const router = express.Router();
@@ -7,9 +8,25 @@ const router = express.Router();
 // Returns to the requested internal page after logging in.
 const redirectTarget = (req) => safeRedirect(req.body?.redirect || req.query.redirect, "/myProfile");
 
-router.get("/login", (req, res) => {
-  if (req.session.userId) return res.redirect("/myProfile");
-  res.render("login", { error: null, redirect: req.query.redirect || "", values: {} });
+// Replaces GET /login: the React app owns the form, the backend only reports
+// whether a session is active.
+router.get("/me", async (req, res, next) => {
+  try {
+    if (!req.session.userId) {
+      return res.json({ authenticated: false, user: null });
+    }
+
+    const user = await getUserById(req.session.userId);
+    if (!user) {
+      return req.session.destroy(() => {
+        res.json({ authenticated: false, user: null });
+      });
+    }
+
+    return res.json({ authenticated: true, user });
+  } catch (err) {
+    next(err);
+  }
 });
 
 router.post("/login", async (req, res, next) => {
@@ -18,23 +35,21 @@ router.post("/login", async (req, res, next) => {
     const user = await loginUser(email, password);
 
     if (!user) {
-      return res.render("login", {
+      return res.status(401).json({
         error: "Incorrect email or password.",
-        redirect: req.body?.redirect || "",
         values: { email: email || "" }
       });
     }
 
     req.session.userId = user.id;
-    res.redirect(redirectTarget(req));
+    return res.json({
+      outcome: "success",
+      user,
+      redirectTo: redirectTarget(req)
+    });
   } catch (err) {
     next(err);
   }
-});
-
-router.get("/register", (req, res) => {
-  if (req.session.userId) return res.redirect("/myProfile");
-  res.render("register", { error: null, redirect: req.query.redirect || "", values: {} });
 });
 
 router.post("/register", async (req, res, next) => {
@@ -43,24 +58,23 @@ router.post("/register", async (req, res, next) => {
     const values = { name: name || "", email: email || "" };
 
     if (password !== confirmPassword) {
-      return res.render("register", {
+      return res.status(400).json({
         error: "The passwords do not match.",
-        redirect: req.body?.redirect || "",
         values
       });
     }
 
     const result = await registerUser({ name, email, password });
     if (result.error) {
-      return res.render("register", {
-        error: result.error,
-        redirect: req.body?.redirect || "",
-        values
-      });
+      return res.status(400).json({ error: result.error, values });
     }
 
     req.session.userId = result.user.id;
-    res.redirect(redirectTarget(req));
+    return res.status(201).json({
+      outcome: "success",
+      user: result.user,
+      redirectTo: redirectTarget(req)
+    });
   } catch (err) {
     next(err);
   }
@@ -68,7 +82,7 @@ router.post("/register", async (req, res, next) => {
 
 router.post("/logout", requireLogin, (req, res) => {
   req.session.destroy(() => {
-    res.redirect("/");
+    res.json({ outcome: "success", redirectTo: "/" });
   });
 });
 
