@@ -27,3 +27,22 @@ I feel that my time management was poor during this stage and my commitment to m
 
 ### 3. Peer Reflection & Team Collaboration
 Communication was a very important factor in this assignment. Because the project became more difficult, we had to talk more than we did in the last one. Once again, Sebastian did a large part of the project work.
+
+---
+
+## Final Parcial Log
+
+### 1. Personal Experience & Technical Contributions
+During this final part of the project, my main work was creating the design documents compilation. I gathered important information about the design of ScholarFind and put it together in one document so the project documentation was more complete. I also helped with the final document where we wrote the team conclusions and learnings, and I supported a little during the React migration, which was the most important change in this parcial.
+
+The hardest part for me was understanding how the information flows inside the program. At first it was confusing to see how the frontend, the backend, and the database communicate with each other. To make it easier, I used AI to create flow diagrams for the document, and that helped me visualize the process and understand it better.
+
+### 2. Personal Self-Assessment
+My time management and commitment were similar to the second parcial. This time we were in finals and I had bigger projects and exams, so it was harder to find time for everything. Even with that, I know that I also procrastinated a lot. I keep realizing that I need to stop putting things off if I want better results, because leaving things for later only makes the end of the parcial more stressful.
+
+For the next time, I would communicate with my team earlier and give more priority to this class. I also want to start working sooner, even when I feel busy or tired, because making small progress every day is better than trying to do everything at the end. I know I did not do the most technical part of this parcial, but I still feel good about showing up and working when it was needed. I tried to contribute in the parts where I could help and support the team.
+
+### 3. Peer Reflection & Team Collaboration
+Working with the team was a bit complicated this time, but we still managed to get the work done. The end of the semester was heavy for everyone, so it was not always easy to coordinate our time.
+
+Sebastian stood out because of his ability to move things to React. Grace also helped the team finish everything on time. The main problem, like in the other parcials, was time and the academic load since we were in finals and had big projects.
