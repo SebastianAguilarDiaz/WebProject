@@ -31,3 +31,21 @@ I introduced my team to some AI tools so they could solve dudes and find bugs qu
 ## My teams work
 
 Our team work was a bit messy this time because we had to wait for each other to finish some part of the project and we didn't have a good plan phase so we can know exactly the next step, but as in the last delivery we keep a good communication and helped each other with doubts or issues.
+
+---
+
+## Self-assessment of my work
+
+During the last phase of the project, I learned a lot about how React works. I also became more familiar with AI tools, which helped reduce the workload while still allowing me to understand what was going on.
+
+I also learned how to deploy both the backend and the frontend of the website.
+
+Despite learning about many things, I know I could have done more in-depth research on several topics. However, managing my time during this last period was difficult because of other projects and assignments.
+
+## My team's work
+
+Time management was difficult for my teammates. Between final exams and final project deadlines, it was challenging to find enough time to work on this project. Despite that, we maintained good communication, so everyone knew what was going on and we were able to get the job done.
+
+Although they still need to improve in this area, they learned a lot throughout the project's development. It is impressive to see the difference between the skills they had at the beginning of the semester and the skills they have now.
+
+We are definitely not a perfect team, but we are a good one.
