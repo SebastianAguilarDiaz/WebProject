@@ -6,6 +6,8 @@
 
 ---
 
+# First midterm
+
 ## Self-assessment of my work
 
 During this project I learned and reinforced many things, starting with bootstrap grid system, and CSS styling, also I learned about Bootstrap utility classes and icons, which I now know are very useful.
@@ -20,6 +22,8 @@ Although they weren't familiar with some things, they were open to learn them, a
 
 ---
 
+# Second midterm
+
 ## Self-assessment of my work
 
 During this phase of the project I learned many things of how backends are implemented, and how to use AI so I can finish quicker but understanding what I'm doing.
@@ -33,6 +37,8 @@ I introduced my team to some AI tools so they could solve dudes and find bugs qu
 Our team work was a bit messy this time because we had to wait for each other to finish some part of the project and we didn't have a good plan phase so we can know exactly the next step, but as in the last delivery we keep a good communication and helped each other with doubts or issues.
 
 ---
+
+# Third midterm
 
 ## Self-assessment of my work
 
