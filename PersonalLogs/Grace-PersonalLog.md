@@ -91,3 +91,23 @@ By keeping the team aligned with the course material and voicing my concerns abo
 I feel a lot more confident with session based authentication now. I learned to question the AI when its proposed solution doesn't match the requirements, to verify what I'm actually seeing in DevTools, and to help my teammates debug their local environments. 
 
 The biggest takeaway for me is to always keep the architecture as simple as possible for the level we're at. Also, making sure every member of the team has their .env configured correctly is just as important as writing the code itself.
+
+
+# Personal Log: Final Parcial
+
+**Developer:** Grace Valencia  
+**Date:** 2026-12-01  
+
+## Self-assessment of my work
+
+Switching to React for this final stage was intimidating at first because I usually need plenty of hands-on practice before a new tool really clicks for me. At the beginning, thinking in components and passing data around felt very different from how I was used to building pages with Bootstrap and EJS. However, once I started working directly on the views and breaking the interface down piece by piece, it actually started to make a lot of sense—especially seeing how much cleaner it is to reuse components instead of repeating code.
+
+I focused a lot on making sure the interface stayed organized, visually consistent, and responsive, and I spent time inspecting the browser and testing things myself whenever something looked off or didn't render as expected. When I used AI to help me understand React errors or speed up parts of the code, I tried to stay careful about not letting it overcomplicate things, always checking that I actually understood what each part was doing before keeping it. I also noticed a big personal improvement with Git and debugging compared to the start of the semester; I didn't panic as much when something broke, and I felt much more comfortable troubleshooting step by step and seeing how our frontend and backend finally came together in deployment.
+
+One thing I still want to get better at is trusting myself earlier in the process instead of hesitating when a topic feels unfamiliar, since spending too much time overthinking at the start made the final days feel more rushed than they needed to be.
+
+## My team's work
+
+Working with Sebastian and Mauricio throughout this final delivery reminded me how lucky I was with my team. Whenever I got stuck on a React issue, a connection with the backend, or something related to getting the project deployed, they were always willing to stop and walk me through it patiently instead of just fixing it without explaining.
+
+Sebastian kept pushing the project forward and helped keep us oriented when we weren't sure what the next step should be, and Mauricio was always open to talking things through so our parts of the app matched up properly. Even when the end of the semester got stressful and coordinating everyone's schedules was tricky, nobody got frustrated or left anyone behind. Having teammates who are organized, approachable, and genuinely willing to share what they know made it possible to enjoy the process and finish ScholarFind feeling proud of what we built together.
